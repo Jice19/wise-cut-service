@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.jiangjiajun.wisecut.entity.Project;
 import com.jiangjiajun.wisecut.mapper.ProjectMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -16,6 +17,7 @@ public class ProjectService {
         this.projectMapper = projectMapper;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Project create(Long userId, String name, String description) {
 
         LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
@@ -37,6 +39,8 @@ public class ProjectService {
         project.setUpdatedAt(LocalDateTime.now());
 
         projectMapper.insert(project);
+
+//        throw new RuntimeException("故意失败（对照组：无事务）");
 
         return project;
 
