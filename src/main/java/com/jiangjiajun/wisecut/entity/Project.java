@@ -30,5 +30,5 @@ public class Project {
     private LocalDateTime updatedAt;
 
     @TableLogic
-    private Integer deleted;
+    private Integer deleted = 0;
 }

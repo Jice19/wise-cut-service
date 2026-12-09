@@ -2,6 +2,7 @@ package com.jiangjiajun.wisecut.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.jiangjiajun.wisecut.entity.Project;
+import com.jiangjiajun.wisecut.exception.BusinessException;
 import com.jiangjiajun.wisecut.mapper.ProjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,9 @@ public class ProjectService {
 
     @Transactional(rollbackFor = Exception.class)
     public Project create(Long userId, String name, String description) {
+        if (name == null || name.isBlank()) {
+            throw new BusinessException(40004, "项目名不能为空");
+        }
 
         LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Project::getUserId, userId);
@@ -28,7 +32,7 @@ public class ProjectService {
         Long count = projectMapper.selectCount(wrapper);
 
         if (count > 0) {
-            throw new RuntimeException("项目名已存在：" + name);
+            throw new BusinessException(40001, "项目名已存在：" + name);
         }
 
         Project project = new Project();
@@ -61,15 +65,15 @@ public class ProjectService {
         Project project = projectMapper.selectById(projectId);
         // 2. 查不到 → throw "项目不存在"
         if (project == null) {
-            throw new RuntimeException("项目不存在：" + projectId);
+            throw new BusinessException(40002, "项目不存在：" + projectId);
         }
         // 3. project.getUserId() 和 userId 不等 → throw "无权操作"
         if (!project.getUserId().equals(userId)) {
-            throw new RuntimeException("无权操作：" + projectId);
+            throw new BusinessException(40003, "无权操作：" + projectId);
         }
         // 3.5. 新名字为空 → throw "项目名不能为空"
         if (newName == null || newName.isBlank()) {
-            throw new RuntimeException("项目名不能为空");
+            throw new BusinessException(40004, "项目名不能为空");
         }
         // 3.6. 新名字没变 → 直接返回
         if (project.getName().equals(newName)) {
@@ -82,7 +86,7 @@ public class ProjectService {
         wrapper.ne(Project::getId, projectId);   // ★ 排除自己，排除同名
         Long count = projectMapper.selectCount(wrapper);
         if (count > 0) {
-            throw new RuntimeException("项目名已存在：" + newName);
+            throw new BusinessException(40001, "项目名已存在：" + newName);
         }
         // 5. 改 name + updatedAt，调 updateById
         Project patch = new Project();           // ★ 只带要改的字段
