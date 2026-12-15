@@ -76,7 +76,7 @@ public class ProjectService {
 
         projectMapper.insert(project);
 
-//        throw new RuntimeException("故意失败（对照组：无事务）");
+        //throw new RuntimeException("故意失败（对照组：无事务）");
 
         return project;
 
@@ -96,6 +96,15 @@ public class ProjectService {
         wrapper.orderByDesc(Project::getUpdatedAt);
         return projectMapper.selectList(wrapper);
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long userId, Long projectId) {
+        //  1：先确认存在 + 是本人的（复用第 1 步的私有方法）
+        Project project = requireOwnedProject(userId, projectId);
+        //  2：调 projectMapper.deleteById(...)
+        projectMapper.deleteById(project.getId());
+    }
+
 
     @Transactional(rollbackFor = Exception.class)
     public Project rename(Long userId, Long projectId, String newName) {

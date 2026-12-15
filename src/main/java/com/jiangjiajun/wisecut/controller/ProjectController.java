@@ -42,5 +42,11 @@ public class ProjectController {
         return ApiResponse.success(ProjectVO.from(project));
     }
 
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> delete(@PathVariable Long id, @RequestParam Long userId) {
+        // 调用 service对应方法，然后 return ApiResponse.success();
+        projectService.delete(userId, id);
+        return ApiResponse.success();
+    }
 
 }
