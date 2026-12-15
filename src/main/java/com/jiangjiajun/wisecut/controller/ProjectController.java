@@ -27,6 +27,15 @@ public class ProjectController {
         return ApiResponse.success(list);
     }
 
+    @GetMapping("/{id}")
+    public ApiResponse<ProjectVO> detail(@PathVariable Long id, @RequestParam Long userId) {
+        //  1：调 projectService.detail(...)
+        Project project = projectService.detail(userId, id);
+        //  2：把拿到的 Project 用 ProjectVO.from(...) 转成 VO，套上 ApiResponse.success(...)
+        return ApiResponse.success(ProjectVO.from(project));
+    }
+
+
     @PostMapping
     public ApiResponse<ProjectVO> create(@RequestBody CreateProjectRequest req) {
         Project project = projectService.create(req.userId(), req.name(), req.description());

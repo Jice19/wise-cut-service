@@ -42,9 +42,9 @@ public class ServiceCheck implements CommandLineRunner {
 //        System.out.println("③ 通过：改成同名没有报错");
 
         // 用例④：用"用户 2"的身份，去改 id=1（属于用户 1）的项目
-        projectService.rename(2L, 1L, "越权测试");
-
-        System.out.println("④ 这句不该出现 —— 出现说明越权没被拦住");
+//        projectService.rename(2L, 1L, "越权测试");
+//
+//        System.out.println("④ 这句不该出现 —— 出现说明越权没被拦住");
 
     }
 }
