@@ -3,6 +3,7 @@ package com.jiangjiajun.wisecut.controller;
 import com.jiangjiajun.wisecut.common.ApiResponse;
 import com.jiangjiajun.wisecut.dto.CreateProjectRequest;
 import com.jiangjiajun.wisecut.dto.ProjectVO;
+import com.jiangjiajun.wisecut.dto.RenameProjectRequest;
 import com.jiangjiajun.wisecut.entity.Project;
 import com.jiangjiajun.wisecut.service.ProjectService;
 import org.springframework.web.bind.annotation.*;
@@ -48,5 +49,14 @@ public class ProjectController {
         projectService.delete(userId, id);
         return ApiResponse.success();
     }
+
+    @PatchMapping("/{id}/name")
+    public ApiResponse<ProjectVO> rename(@PathVariable Long id, @RequestParam Long userId, @RequestBody RenameProjectRequest req) {
+        //  projectService.rename(userId, id, req.name())
+        Project project = projectService.rename(userId, id, req.name());
+        //  返回的 Project 用 ProjectVO.from 转一下，包进 ApiResponse.success
+        return ApiResponse.success(ProjectVO.from(project));
+    }
+
 
 }
