@@ -12,7 +12,9 @@ mybatis-plus:
     # 数据库下划线命名 -> Java 驼峰命名 自动映射
     map-underscore-to-camel-case: true
     # 开发期打印执行的 SQL,上线时删掉
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
   global-config:
     db-config:
       # 主键策略:数据库自增
@@ -21,7 +23,12 @@ mybatis-plus:
       logic-delete-field: deleted
       logic-delete-value: 1
       logic-not-delete-value: 0
-
+#
 #logging:
-#  level:
-#    org.springframework.jdbc: DEBUG
+#  file:
+#    name: logs/wisecut.log
+#  logback:
+#    rollingpolicy:
+#      max-file-size: 20MB
+#      max-history: 7
+
