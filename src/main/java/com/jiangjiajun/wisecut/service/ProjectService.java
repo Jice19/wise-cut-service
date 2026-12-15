@@ -1,6 +1,7 @@
 package com.jiangjiajun.wisecut.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.jiangjiajun.wisecut.entity.Project;
 import com.jiangjiajun.wisecut.exception.BusinessException;
 import com.jiangjiajun.wisecut.mapper.ProjectMapper;
@@ -58,6 +59,7 @@ public class ProjectService {
         this.projectMapper = projectMapper;
     }
 
+    // 创建项目
     @Transactional(rollbackFor = Exception.class)
     public Project create(Long userId, String name, String description) {
         if (name == null || name.isBlank()) {
@@ -82,13 +84,14 @@ public class ProjectService {
 
     }
 
+    // 详情查询某个项目
     @Transactional(readOnly = true)
     public Project detail(Long userId, Long projectId) {
         // 只有一行 —— 调用第 1 步抽出来的私有方法
         return requireOwnedProject(userId, projectId);
     }
 
-
+    // 查询某个用户的所有项目列表
     @Transactional(readOnly = true)
     public List<Project> listByUser(Long userId) {
         LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
@@ -97,6 +100,7 @@ public class ProjectService {
         return projectMapper.selectList(wrapper);
     }
 
+    // 删除项目
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long userId, Long projectId) {
         //  1：先确认存在 + 是本人的（复用第 1 步的私有方法）
@@ -105,7 +109,7 @@ public class ProjectService {
         projectMapper.deleteById(project.getId());
     }
 
-
+    // 重命名项目
     @Transactional(rollbackFor = Exception.class)
     public Project rename(Long userId, Long projectId, String newName) {
         Project project = requireOwnedProject(userId, projectId);
@@ -129,4 +133,37 @@ public class ProjectService {
         //  重新查一遍，返回完整的最新对象
         return projectMapper.selectById(projectId);
     }
+
+    // 分页查询某个用户的项目列表
+    @Transactional(readOnly = true)
+    public Page<Project> pageByUser(Long userId, int page, int size, String keyword) {
+        // 1：兜底 page 和 size（防止有人传负数或超大值）
+        //    page < 1 → page = 1
+        //    size < 1 → size = 20
+        //    size > 100 → size = 100
+        // 2：组 wrapper：
+        //    eq(Project::getUserId, userId)
+        //    keyword 不为 null 且 trim 后不为空 → like(Project::getName, keyword.trim())
+        //    orderByDesc(Project::getUpdatedAt)
+        // 3：return projectMapper.selectPage(new Page<>(page, size), wrapper);
+        if (page < 1) {
+            page = 1;
+        }
+        if (size < 1) {
+            size = 20;
+        }
+        if (size > 100) {
+            size = 100;
+        }
+
+        // 组 wrapper
+        LambdaQueryWrapper<Project> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Project::getUserId, userId);
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            wrapper.like(Project::getName, keyword.trim());
+        }
+        wrapper.orderByDesc(Project::getUpdatedAt);
+        return projectMapper.selectPage(new Page<>(page, size), wrapper);
+    }
+
 }

@@ -2,6 +2,7 @@ package com.jiangjiajun.wisecut.controller;
 
 import com.jiangjiajun.wisecut.common.ApiResponse;
 import com.jiangjiajun.wisecut.dto.CreateProjectRequest;
+import com.jiangjiajun.wisecut.dto.PageVO;
 import com.jiangjiajun.wisecut.dto.ProjectVO;
 import com.jiangjiajun.wisecut.dto.RenameProjectRequest;
 import com.jiangjiajun.wisecut.entity.Project;
@@ -21,11 +22,15 @@ public class ProjectController {
     }
 
     @GetMapping
-    public ApiResponse<List<ProjectVO>> list(@RequestParam Long userId) {
-        List<ProjectVO> list = projectService.listByUser(userId).stream()
-                .map(ProjectVO::from)
-                .toList();
-        return ApiResponse.success(list);
+    public ApiResponse<PageVO<ProjectVO>> page(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam Long userId) {
+        // 调 projectService.pageByUser(userId, page, size, keyword)
+        var result = projectService.pageByUser(userId, page, size, keyword);
+        // 用 PageVO.from(result, ProjectVO::from) 转好，包进 ApiResponse.success(...)
+        return ApiResponse.success(PageVO.from(result, ProjectVO::from));
     }
 
     @GetMapping("/{id}")
