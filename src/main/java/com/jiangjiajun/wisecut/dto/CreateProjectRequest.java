@@ -1,4 +1,4 @@
 package com.jiangjiajun.wisecut.dto;
 
-public record CreateProjectRequest(Long userId, String name, String description) {
+public record CreateProjectRequest(String name, String description) {
 }

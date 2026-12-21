@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import io.jsonwebtoken.Claims;
 
 @Service
 public class JwtService {
@@ -33,4 +34,15 @@ public class JwtService {
                 .signWith(key)
                 .compact();
     }
+
+    /** 解析并校验 token，返回 userId；签名不对/过期会抛 JwtException（由过滤器捕获） */
+    public Long parseUserId(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return Long.valueOf(claims.getSubject());
+    }
+
 }
