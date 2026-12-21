@@ -1,6 +1,8 @@
 package com.jiangjiajun.wisecut.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.jiangjiajun.wisecut.dto.LoginVO;
+import com.jiangjiajun.wisecut.dto.UserVO;
 import com.jiangjiajun.wisecut.entity.SysUser;
 import com.jiangjiajun.wisecut.exception.BusinessException;
 import com.jiangjiajun.wisecut.mapper.SysUserMapper;
@@ -8,15 +10,18 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
 @Service
 public class AuthService {
 
     private final SysUserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(SysUserMapper userMapper, PasswordEncoder passwordEncoder) {
+    public AuthService(SysUserMapper userMapper, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -60,4 +65,32 @@ public class AuthService {
         userMapper.insert(user);
         return userMapper.selectById(user.getId());
     }
+
+    @Transactional(readOnly = true)
+    public LoginVO login(String username, String password) {
+        // 1：username / password 为 null 或 isBlank → throw new BusinessException(10001, "用户名和密码不能为空")
+        // 2：组 wrapper：eq(SysUser::getUsername, username)，userMapper.selectOne(wrapper)
+        // 3：user == null → throw new BusinessException(20002, "用户名或密码错误")
+        //    ★ 用户不存在和密码错误用同一句提示，防止别人枚举哪些用户名存在
+        // 4：!passwordEncoder.matches(password, user.getPasswordHash())
+        //    → throw new BusinessException(20002, "用户名或密码错误")
+        // 5：user.getStatus() == 0 → throw new BusinessException(20003, "账号已被禁用")
+        // 6：String token = jwtService.generateToken(user.getId(), user.getUsername());
+        // 7：return new LoginVO(token, UserVO.from(user));
+        if(username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new BusinessException(10001, "用户名和密码不能为空");
+        }
+        LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(SysUser::getUsername, username);
+        SysUser user = userMapper.selectOne(queryWrapper);
+        if(user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw new BusinessException(20002, "用户名或密码错误");
+        }
+        if(user.getStatus() == 0) {
+            throw new BusinessException(20003, "账号已被禁用");
+        }
+        String token = jwtService.generateToken(user.getId(), user.getUsername());
+        return new LoginVO(token, UserVO.from(user));
+    }
+
 }
